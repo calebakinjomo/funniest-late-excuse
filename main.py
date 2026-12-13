@@ -29,10 +29,12 @@ def main():
     _validate(LINE)
     try:
         os.makedirs("/output", exist_ok=True)
-        # The grader reads entry.txt as another user: pin directory and file
-        # modes explicitly instead of trusting the sandbox umask (a plain
+        # The grader reads entry.txt as another user: pin the file mode
+        # explicitly instead of trusting the sandbox umask (a plain
         # open() under umask 0007 leaves the file 0660 and unreadable).
-        os.chmod("/output", 0o755)
+        # Do NOT chmod /output itself: the grader mounts it root-owned
+        # mode 0777 and runs us as uid 65534, so chmod of the directory
+        # raises EPERM and fails the run.
         with open("/output/entry.txt", "w", encoding="utf-8") as f:
             f.write(LINE)
         os.chmod("/output/entry.txt", 0o644)
